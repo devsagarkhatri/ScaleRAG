@@ -211,3 +211,60 @@ Run `bmad-project-context` to set up `AGENTS.md`, if the owner wants it now. The
 
 ### Status
 Completed
+
+---
+
+## Action 5 – Git repository, AGENTS.md, initial commit, push attempted
+
+Date: 2026-12-14
+Phase: 0 – Environment inspection and project initialization
+BMAD Agent / Workflow: `bmad-project-context` (setup intent)
+
+### Objective
+Start version control, write the agent instruction file, commit the Phase 0 state, and push to the owner's GitHub repository.
+
+### Action Taken
+1. `git init` in `E:\AI projects\ScaleRAG` (branch `master` at init).
+2. Wrote `AGENTS.md` at the project root, with the policy rules from `prompt.md` and verified facts (Python path, `py` launcher absence). Provenance line says "unborn HEAD" because it was written before the first commit.
+3. Secret scan of the staged files. The only match was the `client_secret*.json` glob in `.gitignore`, a pattern, not a secret. `.venv/`, `.env`, `_bmad/custom/*.user.toml` and `.claude/settings.local.json` are confirmed ignored.
+4. Initial commit `5fb570a` on `master`, author `devsagarkhatri`, with the Co-Authored-By attribution line.
+5. Added remote `origin` = `https://github.com/devsagarkhatri/ScaleRAG.git`, renamed the branch to `main`.
+6. `git push -u origin main` failed (see Issues).
+
+### Engineering Rationale
+Git before the first commit so `.gitignore` takes effect from the start. The commit includes the BMAD skill files under `.claude/skills/`, the BMAD config, and the docs. This is the state the owner asked for.
+
+### Alternatives Considered
+- Push using an older protocol version: tried, same error.
+- Use GitHub CLI: not installed here.
+
+### Files Created or Modified
+- `AGENTS.md` (created)
+- `.git/` (created by `git init`)
+- `action_steps.md` (this entry)
+
+### Commands Executed
+- `git init` – success
+- `git status --short`, `git add -A --dry-run`, `git check-ignore -v ...` – success
+- secret-pattern `grep` over candidate files – one match, a `.gitignore` glob (not a secret)
+- `git add -A && git commit -F -` – success (`5fb570a`)
+- `git remote add origin ...`, `git branch -M main` – success
+- `git push -u origin main` – **failed**: `fatal: protocol error: unexpected '0000…0000 capabilities^{}'`, exit 128
+- `git -c protocol.version=0 ls-remote origin` and `push` – **failed** with the same error
+- `curl` of `https://github.com/devsagarkhatri/ScaleRAG.git/info/refs?service=git-upload-pack` – HTTP 200; GitHub returns a valid empty-repository capability advertisement
+
+### Validation
+- Commit exists locally; `git log` shows `5fb570a`.
+- `git check-ignore` confirms the sensitive paths are ignored.
+- Push not verified: the remote has no `main` branch yet.
+
+### Issues
+- **Push blocked.** The installed Git for Windows is 2.26.2. It cannot parse GitHub's empty-repository response, so the remote is reachable but git refuses to push. Fix: update Git for Windows to a current release, then run the push again. Not yet approved.
+- The provenance line in `AGENTS.md` says "unborn HEAD". After the first successful push, the next refresh should replace it with the real SHA.
+- Git reports "LF will be replaced by CRLF" for committed text files. Consider `core.autocrlf` or a `.gitattributes` file if this is unwanted. Not changed.
+
+### Next Action
+Owner approval to update Git for Windows (install command to be proposed), then retry `git push -u origin main`.
+
+### Status
+Blocked (push). Commit and remote configuration complete.
