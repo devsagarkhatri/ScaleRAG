@@ -268,3 +268,83 @@ Owner approval to update Git for Windows (install command to be proposed), then 
 
 ### Status
 Blocked (push). Commit and remote configuration complete.
+
+---
+
+## Action 6 – Git updated; push blocked by remote hash algorithm
+
+Date: 2026-12-14
+Phase: 0
+BMAD Agent / Workflow: none
+
+### Objective
+Retry the push to `origin main` after updating Git for Windows.
+
+### Action Taken
+- Git for Windows updated by the owner in their own PowerShell session; Bash now reports `git version 2.56.1.windows.2`.
+- Owner's push attempt in PowerShell: `fatal: the receiving end does not support this repository's hash algorithm` and `fatal: the remote end hung up unexpectedly`.
+- Retried from Bash: same error, exit 1.
+- Checked the remote's advertised capabilities: `object-format=sha256`. The local repository is `sha1`.
+
+### Engineering Rationale
+The object format is fixed when a repository is created. A SHA-1 local repository cannot push to a SHA-256 remote, and the remote can't be switched in place.
+
+### Alternatives Considered
+1. Delete the GitHub repository and recreate it as an empty default (SHA-1) repository, then push the existing local history. Preferred: standard format, no local rewrite. Needs the owner to do it in the GitHub web interface.
+2. Re-initialize the local repository with `git init --object-format=sha256` and recommit. Possible, but GitHub's SHA-256 support is limited, and it rewrites local history.
+
+### Files Created or Modified
+- `action_steps.md` (this entry; not committed)
+
+### Commands Executed
+- `git --version`, `git rev-parse --show-object-format` – success (`sha1`)
+- `git push -u origin main` – failed (exit 1), hash algorithm mismatch
+- `curl .../info/refs?service=git-upload-pack` – success; `object-format=sha256`
+
+### Validation
+- Local branch `main`, remote `origin` configured correctly.
+- Not pushed: remote has no `main` branch.
+
+### Issues
+- Remote repository `devsagarkhatri/ScaleRAG` uses SHA-256 object format. Origin of this setting not known to me.
+- Git update, earlier protocol error and PowerShell tool failures are resolved or documented above.
+
+### Next Action
+Owner chooses option 1 (recreate the GitHub repo as default SHA-1) or option 2 (rebuild local history as SHA-256). Then push.
+
+### Status
+Blocked (remote configuration)
+
+---
+
+## Action 7 – Push completed
+
+Date: 2026-12-14
+Phase: 0
+BMAD Agent / Workflow: none
+
+### Objective
+Confirm the repository state on GitHub after the owner's push.
+
+### Action Taken
+- Owner recreated the GitHub repository in the default (SHA-1) format and pushed.
+- Verified with `git ls-remote origin`: `refs/heads/main` = `e39c7a9`, matching local `main`.
+- Local `main` tracks `origin/main`.
+
+### Files Created or Modified
+- `action_steps.md` (this entry and the Action 6 entry, committed together)
+
+### Commands Executed
+- `git status --short`, `git log --oneline -3`, `git ls-remote origin`, `git status -sb` – success
+
+### Validation
+- Remote and local `main` both at `e39c7a9`. Working tree clean after this commit.
+
+### Issues
+- `AGENTS.md` provenance still says "unborn HEAD". It should be updated on the next refresh of the block.
+
+### Next Action
+Phase 1: verify the venv in PowerShell and decide the next step with the owner.
+
+### Status
+Completed
