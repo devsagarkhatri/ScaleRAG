@@ -1,0 +1,60 @@
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- Secrets and credentials (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+client_secret*.json
+service-account*.json
+token*.json
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
+
+# ---- BMAD personal/local files ----
+_bmad/custom/*.user.toml
+.bmad-help-*.toml
+
+# ---- Logs (may contain sensitive data) ----
+*.log
+logs/
+
+# ---- Local databases and data ----
+*.db
+*.sqlite
+*.sqlite3
+data/
+qdrant_storage/
+neo4j_data/
+
+# ---- Temporary uploads ----
+uploads/
+tmp/
+temp/
+
+# ---- Node / frontend (Phase 10) ----
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ---- Editor and OS ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+Thumbs.db
+Desktop.ini
